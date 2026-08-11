@@ -1,0 +1,17 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+*.auto.tfvars
+crash.log
+crash.*.log
+.env
+*.pem
+*.key
+credentials
+config
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

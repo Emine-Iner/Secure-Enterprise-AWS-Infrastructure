@@ -10,33 +10,77 @@ The application runs on private EC2 instances managed by an Auto Scaling Group a
 
 Public traffic enters through an Application Load Balancer, while administrative access is handled through AWS Systems Manager instead of SSH.
 
-## Architecture
+## Architecture Diagram
 
-```text
-Internet
-   |
-   v
-Internet Gateway
-   |
-   v
-Application Load Balancer
-(Public Subnets - AZ A / AZ B)
-   |
-   v
-Target Group
-   |
-   v
-Auto Scaling Group
-   |
-   +--> Private EC2 - AZ A
-   |       |
-   |       v
-   |   Docker / Nginx
-   |
-   +--> Private EC2 - AZ B
-           |
-           v
-       Docker / Nginx
+```mermaid
+flowchart TB
+
+    USER[Internet Users]
+
+    subgraph AWS["AWS - ap-southeast-2"]
+
+        IGW[Internet Gateway]
+
+        subgraph VPC["Custom VPC - 10.20.0.0/16"]
+
+            subgraph PUB["Public Subnets - Multi-AZ"]
+                ALB[Application Load Balancer]
+            end
+
+            TG[Target Group]
+
+            subgraph PRIV["Private Subnets - Multi-AZ"]
+                EC2A[EC2 - AZ A<br/>Docker / Nginx]
+                EC2B[EC2 - AZ B<br/>Docker / Nginx]
+            end
+
+            ASG[Auto Scaling Group]
+
+            subgraph ENDPOINTS["VPC Endpoints"]
+                SSM[AWS Systems Manager]
+                SSMMSG[SSM Messages]
+                ECRAPI[ECR API]
+                ECRDKR[ECR Docker]
+                S3EP[S3 Gateway]
+            end
+
+        end
+
+        ECR[Amazon ECR]
+        FLOW[VPC Flow Logs]
+        CW[CloudWatch]
+        SNS[SNS Email Alerts]
+        CT[CloudTrail]
+        S3LOGS[Encrypted S3 Audit Logs]
+
+    end
+
+    USER --> IGW
+    IGW --> ALB
+    ALB --> TG
+
+    TG --> EC2A
+    TG --> EC2B
+
+    ASG --> EC2A
+    ASG --> EC2B
+
+    EC2A --> SSM
+    EC2B --> SSM
+
+    EC2A --> ECRAPI
+    EC2A --> ECRDKR
+    EC2B --> ECRAPI
+    EC2B --> ECRDKR
+
+    ECRAPI --> ECR
+    ECRDKR --> ECR
+    S3EP --> ECR
+
+    FLOW --> CW
+    CW --> SNS
+
+    CT --> S3LOGS 
 
 
 ## Security Design

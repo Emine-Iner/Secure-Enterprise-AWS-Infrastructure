@@ -81,7 +81,7 @@ flowchart TB
     CW --> SNS
 
     CT --> S3LOGS 
-
+```
 
 ## Security Design
 
@@ -115,7 +115,7 @@ Public Subnet B    10.20.2.0/24
 
 Private Subnet A   10.20.11.0/24
 Private Subnet B   10.20.12.0/24
-
+```
 
 ## IAM & Access
 

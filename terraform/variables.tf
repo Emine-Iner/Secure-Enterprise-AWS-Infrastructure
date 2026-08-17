@@ -41,3 +41,8 @@ variable "private_subnet_cidrs" {
     "10.20.12.0/24"
   ]
 }
+variable "alert_email" {
+  description = "Email address for SNS alerts"
+  type        = string
+  sensitive   = true
+}

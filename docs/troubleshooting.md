@@ -48,22 +48,6 @@ IMDSv2 was used with a metadata token.
 
 ---
 
-## ALB HTTP vs HTTPS
-
-### Issue
-
-The Application Load Balancer DNS address initially did not load in the browser.
-
-### Cause
-
-The address was opened using HTTPS, while the ALB listener was configured only for HTTP on port 80.
-
-### Resolution
-
-The ALB DNS address was opened using HTTP and the application loaded successfully.
-
----
-
 ## Target Group Draining
 
 ### Issue
